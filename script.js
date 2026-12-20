@@ -2813,10 +2813,10 @@ function damageBrick(c, r, amount, source = 'ball', originBall = null) {
     b.status = 0;
     comboCount++;
     const comboMult = 1 + getPermLv('permCombo') * 0.5;
-    const comboBonus = comboCount >= 5 ? Math.floor(comboCount / 5) * 20 * comboMult : 0;
-    const drillBonus = b.isDrillableSteel ? 250 : 0;
-    const baseBrickGold = 20 + (b.maxHp - 1) * 15;
-    const gainedGold = Math.max(10, Math.round((baseBrickGold + comboBonus + drillBonus) * getPermGoldMult()));
+    const comboBonus = comboCount >= 5 ? Math.floor(comboCount / 5) * 10 * comboMult : 0;
+    const drillBonus = b.isDrillableSteel ? 150 : 0;
+    const baseBrickGold = 10 + (b.maxHp - 1) * 10;
+    const gainedGold = Math.max(5, Math.round((baseBrickGold + comboBonus + drillBonus) * getPermGoldMult()));
     gold += gainedGold;
     totalRunCoins += gainedGold;
     saveGold();
@@ -3105,7 +3105,7 @@ function openAugmentSelection() {
   particles = [];
   floatingTexts = [];
 
-  const clearBonus = Math.round(stage * 120 * getPermGoldMult());
+  const clearBonus = Math.round(stage * 60 * getPermGoldMult());
   gold += clearBonus;
   totalRunCoins += clearBonus;
   saveGold();
