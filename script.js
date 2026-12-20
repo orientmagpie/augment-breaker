@@ -66,7 +66,6 @@ const SVG_ICONS = {
   star: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z" fill="#ffcc00" fill-opacity="0.3" stroke="#ffcc00" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   starCluster: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.3-4.4 2.3.8-5-3.6-3.5 5-.7L12 3Z" fill="#ffcc00" fill-opacity="0.35" stroke="#ffcc00" stroke-width="1.7" stroke-linejoin="round"/><circle cx="5" cy="18" r="1.4" fill="#00ffcc"/><circle cx="19" cy="18" r="1.4" fill="#00ffcc"/></svg>`,
 
-  /* 고유 전용 아이콘 (중복 방지용) */
   rerollDice: `<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.5" fill="#fff"/><circle cx="15.5" cy="15.5" r="1.5" fill="#fff"/><circle cx="12" cy="12" r="1.5" fill="#00ffcc"/></svg>`,
   feverGem: `<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2.5 20.5,9 12,21.5 3.5,9" fill="#ffcc00" fill-opacity="0.32" stroke="#ffcc00" stroke-width="1.8" stroke-linejoin="round"/><path d="M3.5 9h17M12 2.5L8.5 9l3.5 12.5L15.5 9 12 2.5Z" stroke="#fde047" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
   drillBit: `<svg viewBox="0 0 24 24" fill="none"><path d="M8 4h8l-1.5 5h-5L8 4Z" fill="#fb923c" fill-opacity="0.35" stroke="#fb923c" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 9h5l-1 5h-3l-1-5ZM10.5 14h3L12 20.5 10.5 14Z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
@@ -407,7 +406,7 @@ const SKILLS = [
       '매 스테이지 시작 시 추가 공 +1개를 함께 발사합니다.',
       '매 스테이지 시작 시 추가 공 +2개를 함께 발사합니다.',
       '시작 시 추가 공 +3개 발사, 보조 공의 크기와 반발력이 증가합니다.',
-      '시작 시 추가 공 +4개 발사, 벽돌 12개 파괴마다 미니 공 1개가 분열합니다.'
+      '시작 시 추가 공 +4개 발사, 벽돌 14개 파괴마다 미니 공 1개가 분열합니다.'
     ]
   },
   {
@@ -419,7 +418,7 @@ const SKILLS = [
       '공의 기본 파괴력이 +1 증가합니다.',
       '공 파괴력 +2 증가, 벽돌 타격 시 좌우 인접 벽돌에 1 화염 피해를 줍니다.',
       '공 파괴력 +3 증가, 벽돌 타격 시 상하좌우 십자(十字) 범위에 1 화염 피해를 줍니다.',
-      '공 파괴력 +4 증가, 십자 범위에 2 화염 피해를 입히고 공 크기가 커집니다.'
+      '공 파괴력 +4 증가, 좌우에 2·상하에 1 화염 피해를 입히고 공 크기가 커집니다.'
     ]
   },
   {
@@ -428,10 +427,10 @@ const SKILLS = [
     iconKey: 'lightning',
     hint: '벽돌을 때릴 때마다 전류가 흘러 인근 벽돌들로 연쇄 감전을 일으킵니다.',
     levels: [
-      '벽돌 타격 시 45% 확률로 주변 1개 벽돌에 1 감전 피해를 줍니다.',
-      '벽돌 타격 시 65% 확률로 주변 2개 벽돌에 1 감전 피해를 줍니다.',
-      '벽돌 타격 시 85% 확률로 주변 2개 벽돌에 2 감전 피해를 줍니다.',
-      '벽돌 타격 시 100% 확률로 주변 3개 벽돌에 2 감전 피해를 줍니다.'
+      '벽돌 타격 시 35% 확률로 주변 1개 벽돌에 1 감전 피해를 줍니다.',
+      '벽돌 타격 시 55% 확률로 주변 1개 벽돌에 1 감전 피해를 줍니다.',
+      '벽돌 타격 시 75% 확률로 주변 2개 벽돌에 1 감전 피해를 줍니다.',
+      '벽돌 타격 시 90% 확률로 주변 2개 벽돌에 2 감전 피해를 줍니다.'
     ]
   },
   {
@@ -440,10 +439,10 @@ const SKILLS = [
     iconKey: 'turret',
     hint: '막대에 장착된 포탑에서 일정 시간마다 위쪽으로 직선 레이저를 자동 사격합니다.',
     levels: [
-      '1.3초마다 막대 중앙에서 수직 레이저 1발을 발사합니다. (1 피해)',
+      '1.4초마다 막대 중앙에서 수직 레이저 1발을 발사합니다. (1 피해)',
+      '1.1초마다 막대 양쪽에서 수직 레이저 2발을 발사합니다. (1 피해)',
       '1.0초마다 막대 양쪽에서 수직 레이저 2발을 발사합니다. (1 피해)',
-      '0.85초마다 막대 양쪽에서 강화 레이저 2발을 발사합니다. (2 피해)',
-      '0.65초마다 막대 중앙과 양끝에서 레이저 3발을 일제 사격합니다. (2 피해)'
+      '0.8초마다 막대 중앙과 양끝에서 레이저 3발을 일제 사격합니다. (2 피해)'
     ]
   },
   {
@@ -488,10 +487,10 @@ const SKILLS = [
     iconKey: 'seeker',
     hint: '남은 벽돌의 위치를 스스로 추적해 날아가 꽂히는 유도 탄두를 주기적으로 발사합니다.',
     levels: [
-      '2.2초마다 남은 벽돌을 자동 추적하는 유도탄 1발을 발사합니다. (2 피해)',
-      '1.8초마다 남은 벽돌을 자동 추적하는 유도탄 1발을 발사합니다. (3 피해)',
-      '1.5초마다 남은 벽돌을 자동 추적하는 유도탄 2발을 발사합니다. (3 피해)',
-      '1.2초마다 고폭 유도탄 2발을 발사해 착탄 주변에 추가 피해를 줍니다. (4 피해)'
+      '2.5초마다 남은 벽돌을 자동 추적하는 유도탄 1발을 발사합니다. (1 피해)',
+      '2.1초마다 남은 벽돌을 자동 추적하는 유도탄 1발을 발사합니다. (2 피해)',
+      '1.7초마다 남은 벽돌을 자동 추적하는 유도탄 1발을 발사합니다. (2 피해)',
+      '1.4초마다 고폭 유도탄 2발을 발사해 착탄 주변에 추가 피해를 줍니다. (3 피해)'
     ]
   }
 ];
@@ -505,7 +504,7 @@ const EVOLUTIONS = [
     reqA: 'multiball',
     reqB: 'flame',
     hint: '공의 개수를 늘리는 탄환 계열과 뜨거운 불꽃의 힘을 모두 끝까지 성장시키면 융합됩니다.',
-    desc: '모든 공이 거대 유성탄으로 진화해 3×3 광역 폭발(3 피해)을 일으키며, 벽돌 6개 파괴마다 유성탄이 무한 복제됩니다!'
+    desc: '모든 공이 거대 유성탄으로 진화해 3×3 광역 폭발(2 피해)을 일으키며, 벽돌 8개 파괴마다 유성탄이 무한 복제됩니다!'
   },
   {
     id: 'plasmaStorm',
@@ -514,7 +513,7 @@ const EVOLUTIONS = [
     reqA: 'lightning',
     reqB: 'turret',
     hint: '하늘에서 떨어지는 전격의 힘과 막대의 자동 레이저 포탑이 최고 단계에 도달하면 결합합니다.',
-    desc: '0.45초마다 막대 양끝에서 벽돌을 끝까지 뚫는 관통 플라즈마 2발을 난사하며, 적중마다 연쇄 뇌전(4대상, 3 피해)이 터집니다!'
+    desc: '0.57초마다 막대 양끝에서 벽돌을 끝까지 뚫는 관통 플라즈마 2발을 난사하며, 적중마다 연쇄 뇌전(4대상, 3 피해)이 터집니다!'
   },
   {
     id: 'dimensionCrush',
@@ -532,57 +531,57 @@ const EVOLUTIONS = [
     reqA: 'aegis',
     reqB: 'seeker',
     hint: '견고한 방어막 확장 기술과 목표를 끝까지 쫓는 유도 탄두 기술을 최고 레벨로 끌어올리면 완성됩니다.',
-    desc: '매 스테이지 방어막 3회 + 방어막 발동 시 유도탄 6발 일제 사격, 평소에도 0.7초마다 고폭 유도탄 3발을 연사합니다!'
+    desc: '매 스테이지 방어막 3회 + 방어막 발동 시 유도탄 6발 일제 사격, 평소에도 0.87초마다 고폭 유도탄 2발을 연사합니다!'
   }
 ];
 
-// 상점 특전 데이터
+// 상점 영구 특전 데이터 (스킨 가격 4,500~6,500 G보다 높게 책정 + 느린 구매 텀)
 const PERM_UPGRADES = [
   {
     id: 'permCombo',
     iconKey: 'lightning',
     name: '콤보 수익 증폭',
-    desc: '5콤보마다 받는 보너스 골드가 영구적으로 +100%씩 증가합니다.',
-    costs: [7000, 11000, 15000]
+    desc: '5콤보마다 받는 보너스 골드가 영구적으로 +50%씩 증가합니다.',
+    costs: [4800, 8200, 12500]
   },
   {
     id: 'permGreed',
     iconKey: 'coin',
     name: '골드 채굴기',
-    desc: '모든 획득 골드가 영구적으로 +12%씩 증가합니다.',
-    costs: [9000, 14000, 19000]
+    desc: '모든 획득 골드가 영구적으로 +10%씩 증가합니다.',
+    costs: [5200, 8800, 13500]
   },
   {
     id: 'permWidth',
     iconKey: 'paddleWide',
     name: '미세 프레임 보정',
     desc: '기본 막대 길이가 영구적으로 +6%씩 넓어집니다. (최대 Lv.2)',
-    costs: [10000, 16000]
+    costs: [5500, 9500]
   },
   {
     id: 'permReroll',
     iconKey: 'rerollDice',
     name: '증강 리롤 해금',
     desc: '매 판 시작 시 무료 증강 새로고침(리롤) 횟수가 영구 +1회 증가합니다.',
-    costs: [12000, 18000, 24000]
+    costs: [6000, 9800, 14500]
   },
   {
     id: 'permFourthCard',
     iconKey: 'crown',
     name: '운명의 4번째 카드',
     desc: '스테이지 클리어 시 증강 선택지가 3장에서 4장으로 영구 확장됩니다.',
-    costs: [25000]
+    costs: [16500]
   }
 ];
 
-// 소모품 데이터
+// 소모품 데이터 (구매 텀을 늦추도록 가격 상향)
 const CONSUMABLES = [
   {
     id: 'rerollTicket',
     iconKey: 'rerollDice',
     name: '증강 리롤 티켓',
     desc: '무료 리롤을 모두 썼을 때 증강 선택 화면에서 1장 소모해 카드를 재추첨합니다.',
-    cost: 2500,
+    cost: 1200,
     maxHold: 10,
     type: 'stack'
   },
@@ -590,16 +589,16 @@ const CONSUMABLES = [
     id: 'feverBooster',
     iconKey: 'feverGem',
     name: '골드 피버 부스터',
-    desc: '이번 판(타이틀 구매 시 다음 판) 동안 모든 획득 골드가 +50% 증가합니다. (1판 지속)',
-    cost: 4000,
+    desc: '이번 판(타이틀 구매 시 다음 판) 동안 모든 획득 골드가 +40% 증가합니다. (1판 지속)',
+    cost: 2200,
     type: 'booster'
   },
   {
     id: 'steelDrill',
     iconKey: 'drillBit',
     name: '강철 분쇄 드릴',
-    desc: '이번 판(타이틀 구매 시 다음 판) 동안 강철 벽돌에 체력(4)이 생겨 파괴 가능하며, 파괴 시 +600 G를 얻습니다.',
-    cost: 7000,
+    desc: '이번 판(타이틀 구매 시 다음 판) 동안 강철 벽돌에 체력(4)이 생겨 파괴 가능하며, 파괴 시 +250 G를 얻습니다.',
+    cost: 3500,
     type: 'booster'
   },
   {
@@ -607,7 +606,7 @@ const CONSUMABLES = [
     iconKey: 'reviveHeart',
     name: '긴급 부활 코어',
     desc: '게임 오버 화면에서 1개 소모해 현재 스테이지에서 즉시 부활하고 임시 방어막 1회를 얻습니다.',
-    cost: 8000,
+    cost: 4200,
     maxHold: 5,
     type: 'stack'
   }
@@ -749,7 +748,7 @@ function getPermLv(id) {
 }
 
 function getPermGoldMult() {
-  return 1 + getPermLv('permGreed') * 0.12 + (activeFever ? 0.50 : 0);
+  return 1 + getPermLv('permGreed') * 0.10 + (activeFever ? 0.40 : 0);
 }
 
 function getPermWidthMult() {
@@ -861,8 +860,8 @@ const ACHIEVEMENTS = [
     id: 'coin500',
     iconKey: 'coin',
     title: '황금 수집가',
-    desc: '한 판에서 누적 30,000 골드 이상 획득하세요.',
-    target: 30000,
+    desc: '한 판에서 누적 12,000 골드 이상 획득하세요.',
+    target: 12000,
     getValue: () => achStats.maxCoins
   },
   {
@@ -1557,9 +1556,7 @@ document.getElementById('pause-to-title').addEventListener('click', () => {
   showTitleScreen();
 });
 
-// =========================================================
 // 모던 런처 그리드 스타일 상점 UI & 호버 설명창
-// =========================================================
 const shopScreen = document.getElementById('shop-screen');
 const shopListEl = document.getElementById('shop-list');
 const shopCoinBadge = document.getElementById('shop-coin-badge');
@@ -2501,12 +2498,10 @@ document.addEventListener('keydown', (e) => {
     return;
   }
 
-  // 상점 검색창 입력 중에는 단축키 가로채기 방지 (ESC 제외)
   if (document.activeElement === shopSearchInput && code !== keybinds.pause && code !== 'Escape') {
     return;
   }
 
-  // 일시정지 / 창 닫기 커스텀 키
   if (code === keybinds.pause && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (e.repeat) return;
     e.preventDefault();
@@ -2817,10 +2812,11 @@ function damageBrick(c, r, amount, source = 'ball', originBall = null) {
   if (b.hp <= 0) {
     b.status = 0;
     comboCount++;
-    const comboMult = 1 + getPermLv('permCombo') * 1.0;
-    const comboBonus = comboCount >= 5 ? Math.floor(comboCount / 5) * 50 * comboMult : 0;
-    const drillBonus = b.isDrillableSteel ? 600 : 0;
-    const gainedGold = Math.round((150 * b.maxHp + comboBonus + drillBonus) * getPermGoldMult());
+    const comboMult = 1 + getPermLv('permCombo') * 0.5;
+    const comboBonus = comboCount >= 5 ? Math.floor(comboCount / 5) * 20 * comboMult : 0;
+    const drillBonus = b.isDrillableSteel ? 250 : 0;
+    const baseBrickGold = 20 + (b.maxHp - 1) * 15;
+    const gainedGold = Math.max(10, Math.round((baseBrickGold + comboBonus + drillBonus) * getPermGoldMult()));
     gold += gainedGold;
     totalRunCoins += gainedGold;
     saveGold();
@@ -2846,7 +2842,7 @@ function damageBrick(c, r, amount, source = 'ball', originBall = null) {
     SFX.brickBreak(comboCount);
 
     const isSupernova = hasEvo('supernova');
-    const splitStep = isSupernova ? 6 : (getSkillLv('multiball') >= 4 ? 12 : 0);
+    const splitStep = isSupernova ? 8 : (getSkillLv('multiball') >= 4 ? 14 : 0);
 
     if (splitStep > 0 && bricksBrokenCounter % splitStep === 0 && balls.length < MAX_BALLS) {
       const ref = originBall || balls[0];
@@ -2871,35 +2867,35 @@ function damageBrick(c, r, amount, source = 'ball', originBall = null) {
     const flameLv = getSkillLv('flame');
 
     if (hasEvo('supernova')) {
-      visualEffects.push({ type: 'ring', x: cx, y: cy, radius: 74, color: '#ff6b35', timer: 14 });
-      triggerShake(6.2, 10);
+      visualEffects.push({ type: 'ring', x: cx, y: cy, radius: 66, color: '#ff6b35', timer: 13 });
+      triggerShake(5.5, 9);
       SFX.explosion();
       for (let dc = -1; dc <= 1; dc++) {
         for (let dr = -1; dr <= 1; dr++) {
           if (dc === 0 && dr === 0) continue;
-          damageBrick(c + dc, r + dr, 3, 'explosion');
+          damageBrick(c + dc, r + dr, 2, 'explosion');
         }
       }
     } else if (flameLv >= 3) {
       const splashDmg = flameLv >= 4 ? 2 : 1;
-      visualEffects.push({ type: 'ring', x: cx, y: cy, radius: 44, color: '#fb923c', timer: 11 });
-      triggerShake(3.8, 7);
+      visualEffects.push({ type: 'ring', x: cx, y: cy, radius: 42, color: '#fb923c', timer: 10 });
+      triggerShake(3.4, 6);
       SFX.explosion();
       damageBrick(c - 1, r, splashDmg, 'explosion');
       damageBrick(c + 1, r, splashDmg, 'explosion');
-      damageBrick(c, r - 1, splashDmg, 'explosion');
-      damageBrick(c, r + 1, splashDmg, 'explosion');
+      damageBrick(c, r - 1, 1, 'explosion');
+      damageBrick(c, r + 1, 1, 'explosion');
     } else if (flameLv === 2) {
-      visualEffects.push({ type: 'ring', x: cx, y: cy, radius: 34, color: '#fb923c', timer: 10 });
+      visualEffects.push({ type: 'ring', x: cx, y: cy, radius: 32, color: '#fb923c', timer: 9 });
       damageBrick(c - 1, r, 1, 'explosion');
       damageBrick(c + 1, r, 1, 'explosion');
     }
 
     const lightLv = getSkillLv('lightning');
     if (lightLv > 0) {
-      const chance = [0, 0.45, 0.65, 0.85, 1.0][lightLv];
-      const maxTargets = [0, 1, 2, 2, 3][lightLv];
-      const lightDmg = lightLv >= 3 ? 2 : 1;
+      const chance = [0, 0.35, 0.55, 0.75, 0.90][lightLv];
+      const maxTargets = [0, 1, 1, 2, 2][lightLv];
+      const lightDmg = lightLv >= 4 ? 2 : 1;
 
       if (Math.random() < chance) {
         triggerLightningFrom(c, r, cx, cy, maxTargets, lightDmg);
@@ -3035,7 +3031,7 @@ function draftCards() {
       iconKey: 'trophy',
       tag: 'ALL MAX',
       starsHtml: `${iconHtml('crown')} MAX`,
-      desc: '모든 스킬과 초월 진화를 마스터했습니다! 보너스 +5,000 골드를 획득합니다.'
+      desc: '모든 스킬과 초월 진화를 마스터했습니다! 보너스 +1,500 골드를 획득합니다.'
     });
   }
 
@@ -3109,7 +3105,7 @@ function openAugmentSelection() {
   particles = [];
   floatingTexts = [];
 
-  const clearBonus = Math.round(stage * 500 * getPermGoldMult());
+  const clearBonus = Math.round(stage * 120 * getPermGoldMult());
   gold += clearBonus;
   totalRunCoins += clearBonus;
   saveGold();
@@ -3156,8 +3152,8 @@ function applyCardSelection(card) {
     unlockEvoInCodex(card.id);
     SFX.levelUp(true);
   } else if (card.kind === 'bonus') {
-    gold += 5000;
-    totalRunCoins += 5000;
+    gold += 1500;
+    totalRunCoins += 1500;
     saveGold();
     if (totalRunCoins > achStats.maxCoins) achStats.maxCoins = totalRunCoins;
     SFX.buy();
@@ -3255,23 +3251,23 @@ function updateTurret(dtScale) {
     if (isPlasmaStorm) {
       lasers.push({ x: paddle.x + 8, y: paddle.y - 8, vx: 0, vy: -14, pierce: true, dmg: 2, kind: 'plasma' });
       lasers.push({ x: paddle.x + paddle.width - 8, y: paddle.y - 8, vx: 0, vy: -14, pierce: true, dmg: 2, kind: 'plasma' });
-      turretCooldown = 27;
+      turretCooldown = 34;
     } else if (turretLv === 4) {
       lasers.push({ x: paddle.x + 10, y: paddle.y - 8, vx: 0, vy: -12, pierce: false, dmg: 2, kind: 'laser' });
       lasers.push({ x: paddle.x + paddle.width / 2, y: paddle.y - 8, vx: 0, vy: -12, pierce: false, dmg: 2, kind: 'laser' });
       lasers.push({ x: paddle.x + paddle.width - 10, y: paddle.y - 8, vx: 0, vy: -12, pierce: false, dmg: 2, kind: 'laser' });
-      turretCooldown = 39;
+      turretCooldown = 48;
     } else if (turretLv === 3) {
-      lasers.push({ x: paddle.x + 16, y: paddle.y - 8, vx: 0, vy: -11.5, pierce: false, dmg: 2, kind: 'laser' });
-      lasers.push({ x: paddle.x + paddle.width - 16, y: paddle.y - 8, vx: 0, vy: -11.5, pierce: false, dmg: 2, kind: 'laser' });
-      turretCooldown = 51;
+      lasers.push({ x: paddle.x + 16, y: paddle.y - 8, vx: 0, vy: -11.5, pierce: false, dmg: 1, kind: 'laser' });
+      lasers.push({ x: paddle.x + paddle.width - 16, y: paddle.y - 8, vx: 0, vy: -11.5, pierce: false, dmg: 1, kind: 'laser' });
+      turretCooldown = 58;
     } else if (turretLv === 2) {
       lasers.push({ x: paddle.x + 16, y: paddle.y - 8, vx: 0, vy: -11, pierce: false, dmg: 1, kind: 'laser' });
       lasers.push({ x: paddle.x + paddle.width - 16, y: paddle.y - 8, vx: 0, vy: -11, pierce: false, dmg: 1, kind: 'laser' });
-      turretCooldown = 60;
+      turretCooldown = 68;
     } else {
       lasers.push({ x: paddle.x + paddle.width / 2, y: paddle.y - 8, vx: 0, vy: -11, pierce: false, dmg: 1, kind: 'laser' });
-      turretCooldown = 78;
+      turretCooldown = 86;
     }
   }
 }
@@ -3300,12 +3296,12 @@ function updateSeekers(dtScale) {
     seekerCooldown -= dtScale;
     if (seekerCooldown <= 0) {
       if (isAegisEvo) {
-        spawnSeekerMissiles(3, 4, true);
-        seekerCooldown = 42;
+        spawnSeekerMissiles(2, 3, true);
+        seekerCooldown = 52;
       } else {
-        const cd = [0, 132, 108, 90, 72][seekerLv];
-        const count = seekerLv >= 3 ? 2 : 1;
-        const dmg = [0, 2, 3, 3, 4][seekerLv];
+        const cd = [0, 150, 126, 104, 84][seekerLv];
+        const count = seekerLv >= 4 ? 2 : 1;
+        const dmg = [0, 1, 2, 2, 3][seekerLv];
         spawnSeekerMissiles(count, dmg, seekerLv >= 4);
         seekerCooldown = cd;
       }
