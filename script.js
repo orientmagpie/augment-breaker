@@ -535,7 +535,7 @@ const EVOLUTIONS = [
   }
 ];
 
-// 상점 영구 특전 데이터 (스킨 가격 4,500~6,500 G보다 높게 책정 + 느린 구매 텀)
+// 상점 영구 특전 데이터
 const PERM_UPGRADES = [
   {
     id: 'permCombo',
@@ -574,7 +574,7 @@ const PERM_UPGRADES = [
   }
 ];
 
-// 소모품 데이터 (구매 텀을 늦추도록 가격 상향)
+// 소모품 데이터
 const CONSUMABLES = [
   {
     id: 'rerollTicket',
@@ -597,7 +597,7 @@ const CONSUMABLES = [
     id: 'steelDrill',
     iconKey: 'drillBit',
     name: '강철 분쇄 드릴',
-    desc: '이번 판(타이틀 구매 시 다음 판) 동안 강철 벽돌에 체력(4)이 생겨 파괴 가능하며, 파괴 시 +250 G를 얻습니다.',
+    desc: '이번 판(타이틀 구매 시 다음 판) 동안 강철 벽돌에 체력(4)이 생겨 파괴 가능하며, 파괴 시 +150 G를 얻습니다.',
     cost: 3500,
     type: 'booster'
   },
@@ -1035,6 +1035,37 @@ function hasEvo(id) {
 
 function renderStars(lv) {
   return '★'.repeat(lv) + '☆'.repeat(MAX_SKILL_LV - lv);
+}
+
+// 게임 오버 화면 빌드 요약 렌더링
+function renderRunBuildSummary() {
+  const summaryEl = document.getElementById('run-build-summary');
+  if (!summaryEl) return;
+
+  const evoChips = EVOLUTIONS.filter((e) => hasEvo(e.id)).map(
+    (e) => `<span class="build-chip evo">${iconHtml(e.iconKey)} ${e.name} EVO</span>`
+  );
+
+  const skillChips = SKILLS.filter((s) => getSkillLv(s.id) > 0).map((s) => {
+    const lv = getSkillLv(s.id);
+    const maxedClass = lv >= MAX_SKILL_LV ? ' maxed' : '';
+    return `<span class="build-chip${maxedClass}">${iconHtml(s.iconKey)} ${s.name} Lv.${lv}</span>`;
+  });
+
+  if (evoChips.length === 0 && skillChips.length === 0) {
+    summaryEl.innerHTML = `
+      <div class="build-summary-title">이번 판 빌드 요약</div>
+      <div class="build-summary-chips">
+        <span class="build-chip empty">획득한 증강 없음</span>
+      </div>
+    `;
+    return;
+  }
+
+  summaryEl.innerHTML = `
+    <div class="build-summary-title">이번 판 빌드 요약</div>
+    <div class="build-summary-chips">${[...evoChips, ...skillChips].join('')}</div>
+  `;
 }
 
 // 보유 스킬 창 툴팁 상태 변수
@@ -1621,7 +1652,7 @@ function createShopGridCard(meta) {
 
   card.innerHTML = `
     <div class="l-card-visual">
-      <span class="l-card-badge">${meta.badge}</span>
+      ${meta.badge ? `<span class="l-card-badge">${meta.badge}</span>` : ''}
       ${visualInner}
       <div class="l-card-name">${meta.name}</div>
     </div>
@@ -2743,6 +2774,8 @@ function createBall(x, y, dx, dy, isMini = false) {
     speed,
     radius,
     pierceTimer: 0,
+    bounceStallCount: 0,
+    paddleHitCooldown: 0,
     isMini,
     trail: []
   };
@@ -3183,6 +3216,7 @@ function triggerGameOver() {
   document.getElementById('final-stage').textContent = stage;
   document.getElementById('final-coins').textContent = `${totalRunCoins.toLocaleString()} G`;
   document.getElementById('final-total-gold').textContent = `${gold.toLocaleString()} G`;
+  renderRunBuildSummary();
 
   const reviveBtn = document.getElementById('revive-game-over');
   const cores = consumables.reviveCore || 0;
@@ -3465,13 +3499,25 @@ function updateLasers(dtScale) {
 
 function enforceMinVerticalSpeed(b) {
   const speed = b.speed || Math.hypot(b.dx, b.dy);
-  const minVy = speed * 0.45;
+  const minVy = speed * 0.48;
   if (Math.abs(b.dy) < minVy) {
     const signY = b.dy >= 0 ? 1 : -1;
     const signX = b.dx >= 0 ? 1 : -1;
     b.dy = signY * minVy;
     b.dx = signX * Math.sqrt(Math.max(0, speed * speed - b.dy * b.dy));
   }
+}
+
+function nudgeBallOutOfLoop(b) {
+  const speed = b.speed || Math.hypot(b.dx, b.dy) || getStageBaseSpeed();
+  const curAngle = Math.atan2(b.dx, b.dy);
+  const sign = Math.random() < 0.5 ? -1 : 1;
+  const nextAngle = Math.max(-1.05, Math.min(1.05, curAngle + sign * 0.24));
+  b.dx = speed * Math.sin(nextAngle);
+  b.dy = speed * Math.cos(nextAngle);
+  enforceMinVerticalSpeed(b);
+  b.bounceStallCount = 0;
+  visualEffects.push({ type: 'spark', x: b.x, y: b.y, timer: 8 });
 }
 
 function updateBalls(dtScale) {
@@ -3482,6 +3528,7 @@ function updateBalls(dtScale) {
   for (let i = balls.length - 1; i >= 0; i--) {
     const b = balls[i];
     if (b.pierceTimer > 0) b.pierceTimer -= dtScale;
+    if (b.paddleHitCooldown > 0) b.paddleHitCooldown -= dtScale;
 
     b.trail.push({ x: b.x, y: b.y });
     if (b.trail.length > 6) b.trail.shift();
@@ -3503,6 +3550,7 @@ function updateBalls(dtScale) {
     const subSteps = Math.max(1, Math.ceil(totalDist / Math.max(b.radius * 0.85, 5)));
     const stepScale = dtScale / subSteps;
     let ballLost = false;
+    let nonPaddleBounce = false;
 
     for (let step = 0; step < subSteps; step++) {
       let nextX = b.x + b.dx * stepScale;
@@ -3536,6 +3584,7 @@ function updateBalls(dtScale) {
                   nextY = overlapTop < overlapBottom ? br.y - b.radius : br.y + brickConfig.height + b.radius;
                 }
                 enforceMinVerticalSpeed(b);
+                nonPaddleBounce = true;
               }
               damageBrick(c, r, dmg, 'ball', b);
               brickHit = true;
@@ -3568,6 +3617,7 @@ function updateBalls(dtScale) {
             nextY = overlapTop < overlapBottom ? obs.y - b.radius : obs.y + obs.height + b.radius;
           }
           enforceMinVerticalSpeed(b);
+          nonPaddleBounce = true;
           visualEffects.push({ type: 'spark', x: nextX, y: obs.y + obs.height / 2, timer: 7 });
           SFX.steel();
           break;
@@ -3577,27 +3627,34 @@ function updateBalls(dtScale) {
       if (nextX - b.radius < 0) {
         b.dx = Math.abs(b.dx);
         nextX = b.radius;
+        nonPaddleBounce = true;
       } else if (nextX + b.radius > LOGICAL_WIDTH) {
         b.dx = -Math.abs(b.dx);
         nextX = LOGICAL_WIDTH - b.radius;
+        nonPaddleBounce = true;
       }
 
       if (nextY - b.radius < 0) {
         b.dy = Math.abs(b.dy);
         nextY = b.radius;
+        nonPaddleBounce = true;
       }
 
-      if (b.dy > 0) {
+      // 막대 상단 및 측면/하단 끼임 방지 충돌 처리
+      if (b.paddleHitCooldown <= 0) {
         const prevBottom = b.y + b.radius;
         const nextBottom = nextY + b.radius;
 
-        if (prevBottom <= paddle.y + 5 && nextBottom >= paddle.y) {
+        if (b.dy > 0 && prevBottom <= paddle.y + 6 && nextBottom >= paddle.y) {
           const denom = nextBottom - prevBottom;
           const t = denom > 0 ? Math.max(0, Math.min(1, (paddle.y - prevBottom) / denom)) : 0;
           const hitX = b.x + (nextX - b.x) * t;
 
           if (hitX + b.radius >= paddle.x && hitX - b.radius <= paddle.x + paddle.width) {
             comboCount = 0;
+            b.bounceStallCount = 0;
+            b.paddleHitCooldown = 4;
+            nonPaddleBounce = false;
             SFX.paddle();
 
             const paddleCenter = paddle.x + paddle.width / 2;
@@ -3635,7 +3692,6 @@ function updateBalls(dtScale) {
             b.y = paddle.y - b.radius + b.dy * remScale;
 
             visualEffects.push({ type: 'spark', x: hitX, y: paddle.y, timer: 6 });
-
             firePaddleBounceProjectiles(hitX);
 
             if (odLv > 0 && Math.abs(paddle.vx) > 4.2) {
@@ -3646,23 +3702,49 @@ function updateBalls(dtScale) {
             continue;
           }
         } else if (
-          prevBottom > paddle.y + 5 &&
-          b.y - b.radius < paddle.y + paddle.height &&
-          nextX + b.radius >= paddle.x &&
-          nextX - b.radius <= paddle.x + paddle.width
+          nextX + b.radius > paddle.x &&
+          nextX - b.radius < paddle.x + paddle.width &&
+          nextY + b.radius > paddle.y &&
+          nextY - b.radius < paddle.y + paddle.height
         ) {
+          b.bounceStallCount = 0;
+          b.paddleHitCooldown = 5;
           SFX.paddle();
-          const paddleCenter = paddle.x + paddle.width / 2;
-          if (nextX < paddleCenter) {
-            b.dx = -Math.abs(b.dx) + Math.min(0, paddle.vx * 0.3);
-            nextX = Math.max(b.radius, paddle.x - b.radius);
+
+          const overlapLeft = (nextX + b.radius) - paddle.x;
+          const overlapRight = (paddle.x + paddle.width) - (nextX - b.radius);
+          const overlapBottom = (paddle.y + paddle.height) - (nextY - b.radius);
+
+          // 막대 하단이나 우/좌측에 걸렸을 때 벽과 막대 사이에 끼지 않도록 바깥쪽으로 확실히 분리
+          if (overlapBottom < overlapLeft && overlapBottom < overlapRight) {
+            nextY = paddle.y + paddle.height + b.radius + 1;
+            b.dy = Math.abs(b.dy);
+            const pushDir = nextX >= paddle.x + paddle.width / 2 ? 1 : -1;
+            b.dx = Math.abs(b.dx || b.speed * 0.5) * pushDir;
+          } else if (overlapLeft < overlapRight) {
+            nextX = paddle.x - b.radius - 1;
+            b.dx = -Math.abs(b.dx || b.speed * 0.6);
+            b.dy = -Math.abs(b.dy || b.speed * 0.6);
           } else {
-            b.dx = Math.abs(b.dx) + Math.max(0, paddle.vx * 0.3);
-            nextX = Math.min(LOGICAL_WIDTH - b.radius, paddle.x + paddle.width + b.radius);
+            nextX = paddle.x + paddle.width + b.radius + 1;
+            b.dx = Math.abs(b.dx || b.speed * 0.6);
+            b.dy = -Math.abs(b.dy || b.speed * 0.6);
           }
+
+          if (nextX + b.radius > LOGICAL_WIDTH) {
+            nextX = LOGICAL_WIDTH - b.radius;
+            b.dx = -Math.abs(b.dx);
+            b.dy = Math.abs(b.dy || b.speed * 0.7);
+          } else if (nextX - b.radius < 0) {
+            nextX = b.radius;
+            b.dx = Math.abs(b.dx);
+            b.dy = Math.abs(b.dy || b.speed * 0.7);
+          }
+
           const curSpeed = Math.hypot(b.dx, b.dy) || b.speed;
           b.dx = (b.dx / curSpeed) * b.speed;
           b.dy = (b.dy / curSpeed) * b.speed;
+          enforceMinVerticalSpeed(b);
         }
       }
 
@@ -3670,6 +3752,7 @@ function updateBalls(dtScale) {
         if (shieldCount > 0) {
           shieldCount--;
           shieldFlashTimer = 18;
+          b.bounceStallCount = 0;
           b.dy = -Math.abs(b.dy);
           b.x = nextX;
           b.y = LOGICAL_HEIGHT - b.radius - 2;
@@ -3694,6 +3777,13 @@ function updateBalls(dtScale) {
     }
 
     if (ballLost) continue;
+
+    if (nonPaddleBounce) {
+      b.bounceStallCount = (b.bounceStallCount || 0) + 1;
+      if (b.bounceStallCount >= 10) {
+        nudgeBallOutOfLoop(b);
+      }
+    }
   }
 }
 
@@ -3738,7 +3828,15 @@ function drawBricks(dtScale) {
 
         if (b.hitFlash > 0) {
           ctx.fillStyle = '#ffffff';
-        } else if (b.hp >= 3) {
+        } else if (b.kind === 'bomb') {
+          ctx.fillStyle = '#ff3b5c';
+        } else if (b.kind === 'gold') {
+          ctx.fillStyle = '#f59e0b';
+        } else if (b.kind === 'shielded') {
+          ctx.fillStyle = '#1e3a8a';
+        } else if (b.hp >= 4) {
+          ctx.fillStyle = '#a855f7';
+        } else if (b.hp === 3) {
           ctx.fillStyle = '#c084fc';
         } else if (b.hp === 2) {
           ctx.fillStyle = '#38bdf8';
@@ -3747,11 +3845,31 @@ function drawBricks(dtScale) {
         }
         ctx.fill();
 
-        if (b.hp > 1) {
-          ctx.font = 'bold 13px sans-serif';
-          ctx.fillStyle = '#090d16';
+        if (b.kind === 'shielded') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        } else if (b.kind === 'bomb') {
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        } else if (b.kind === 'gold') {
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        const labelText = b.kind === 'bomb'
+          ? (b.hp > 1 ? `B${b.hp}` : 'B')
+          : b.kind === 'gold'
+            ? (b.hp > 1 ? `G${b.hp}` : 'G')
+            : (b.hp > 1 ? String(b.hp) : '');
+
+        if (labelText) {
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillStyle = b.kind === 'shielded' ? '#e0f2fe' : '#090d16';
           ctx.textAlign = 'center';
-          ctx.fillText(b.hp, b.x + brickConfig.width / 2, b.y + 15.5);
+          ctx.fillText(labelText, b.x + brickConfig.width / 2, b.y + 15.5);
           ctx.textAlign = 'left';
         }
       }
